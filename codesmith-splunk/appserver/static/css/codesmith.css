@@ -1,0 +1,467 @@
+/* ============================================
+   CODESMITH — Dark terminal aesthetic
+   Splunk native app stylesheet
+   ============================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;800&display=swap');
+
+:root {
+  --cs-bg: #0a0e17;
+  --cs-surface: #111827;
+  --cs-border: #1e293b;
+  --cs-accent: #00c4b4;
+  --cs-accent2: #7c3aed;
+  --cs-danger: #ef4444;
+  --cs-warn: #f59e0b;
+  --cs-success: #10b981;
+  --cs-text: #e2e8f0;
+  --cs-muted: #64748b;
+  --cs-font-mono: 'JetBrains Mono', monospace;
+  --cs-font-display: 'Syne', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+#codesmith-investigate,
+#codesmith-shield,
+#codesmith-skills,
+#codesmith-settings {
+  background: var(--cs-bg);
+  color: var(--cs-text);
+  font-family: var(--cs-font-mono);
+  min-height: 100vh;
+  padding: 24px;
+}
+
+/* Header */
+.cs-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--cs-border);
+}
+
+.cs-logo {
+  font-family: var(--cs-font-display);
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--cs-accent);
+  letter-spacing: -0.5px;
+}
+
+.cs-tagline {
+  font-size: 12px;
+  color: var(--cs-muted);
+  flex: 1;
+}
+
+.cs-tee-badge {
+  font-size: 11px;
+  background: rgba(0,196,180,0.1);
+  color: var(--cs-accent);
+  border: 1px solid var(--cs-accent);
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+
+/* Input */
+.cs-input-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.cs-textarea {
+  background: var(--cs-surface);
+  border: 1px solid var(--cs-border);
+  color: var(--cs-text);
+  font-family: var(--cs-font-mono);
+  font-size: 14px;
+  padding: 14px;
+  border-radius: 6px;
+  resize: vertical;
+  width: 100%;
+  transition: border-color 0.2s;
+}
+
+.cs-textarea:focus {
+  outline: none;
+  border-color: var(--cs-accent);
+}
+
+.cs-input {
+  background: var(--cs-surface);
+  border: 1px solid var(--cs-border);
+  color: var(--cs-text);
+  font-family: var(--cs-font-mono);
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  width: 100%;
+}
+
+/* Buttons */
+.cs-btn-primary {
+  background: var(--cs-accent);
+  color: #000;
+  border: none;
+  font-family: var(--cs-font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  align-self: flex-start;
+}
+
+.cs-btn-primary:hover { opacity: 0.85; }
+
+.cs-btn-secondary {
+  background: transparent;
+  color: var(--cs-accent);
+  border: 1px solid var(--cs-accent);
+  font-family: var(--cs-font-mono);
+  font-size: 12px;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.cs-btn-secondary:hover { background: rgba(0,196,180,0.1); }
+
+/* Sections */
+.cs-section {
+  background: var(--cs-surface);
+  border: 1px solid var(--cs-border);
+  border-radius: 6px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.cs-section-title {
+  font-family: var(--cs-font-display);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cs-accent);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 16px;
+}
+
+.hidden { display: none !important; }
+
+/* Agent Pipeline Grid */
+.cs-agents-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.cs-agent {
+  background: var(--cs-bg);
+  border: 1px solid var(--cs-border);
+  border-radius: 4px;
+  padding: 10px 12px;
+  font-size: 11px;
+  text-align: center;
+  color: var(--cs-muted);
+  transition: all 0.3s;
+}
+
+.cs-agent.active {
+  border-color: var(--cs-accent);
+  color: var(--cs-accent);
+  box-shadow: 0 0 12px rgba(0,196,180,0.2);
+}
+
+.cs-agent.done {
+  border-color: var(--cs-success);
+  color: var(--cs-success);
+}
+
+.cs-agent.error {
+  border-color: var(--cs-danger);
+  color: var(--cs-danger);
+}
+
+/* Shield Grid */
+.cs-shield-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.cs-shield-item, .cs-shield-card {
+  background: var(--cs-bg);
+  border: 1px solid var(--cs-border);
+  border-radius: 6px;
+  padding: 16px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.cs-shield-card .sc-title {
+  font-weight: 600;
+  color: var(--cs-accent);
+  margin-bottom: 8px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.cs-shield-card .sc-status {
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.cs-shield-card .sc-detail {
+  font-size: 11px;
+  color: var(--cs-muted);
+}
+
+.shield-pass { border-color: var(--cs-success) !important; }
+.shield-fail { border-color: var(--cs-danger) !important; }
+.shield-warn { border-color: var(--cs-warn) !important; }
+
+/* Results */
+.cs-result-box {
+  background: var(--cs-bg);
+  border-left: 3px solid var(--cs-accent);
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  border-radius: 0 4px 4px 0;
+  margin-bottom: 20px;
+}
+
+/* Timeline */
+.cs-timeline {
+  position: relative;
+  padding-left: 24px;
+  margin-bottom: 20px;
+}
+
+.cs-timeline-item {
+  position: relative;
+  padding: 10px 0 10px 20px;
+  border-left: 2px solid var(--cs-border);
+  font-size: 13px;
+}
+
+.cs-timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 14px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cs-accent);
+}
+
+.cs-timeline-time {
+  color: var(--cs-accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cs-timeline-event {
+  color: var(--cs-text);
+  margin-top: 2px;
+}
+
+/* Fix suggestions */
+.cs-fixes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.cs-fix-item {
+  background: var(--cs-bg);
+  border: 1px solid var(--cs-border);
+  border-left: 3px solid var(--cs-warn);
+  padding: 12px 16px;
+  border-radius: 0 4px 4px 0;
+  font-size: 13px;
+}
+
+/* Export row */
+.cs-export-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Status */
+.cs-status {
+  font-size: 12px;
+  color: var(--cs-muted);
+  margin-top: 12px;
+  min-height: 20px;
+  font-family: var(--cs-font-mono);
+}
+
+/* Skills grid */
+.cs-skills-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.cs-skill-card {
+  background: var(--cs-surface);
+  border: 1px solid var(--cs-border);
+  border-radius: 6px;
+  padding: 20px;
+  text-align: center;
+}
+
+.cs-skill-title {
+  font-size: 11px;
+  color: var(--cs-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.cs-skill-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--cs-accent);
+  font-family: var(--cs-font-display);
+}
+
+/* Settings */
+.cs-settings-section {
+  background: var(--cs-surface);
+  border: 1px solid var(--cs-border);
+  border-radius: 6px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.cs-settings-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cs-accent);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.cs-field-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.cs-field-row label {
+  font-size: 12px;
+  color: var(--cs-muted);
+  min-width: 160px;
+}
+
+/* Toggle */
+.cs-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--cs-border);
+  font-size: 13px;
+}
+
+.cs-toggle { position: relative; display: inline-block; width: 44px; height: 24px; }
+.cs-toggle input { opacity: 0; width: 0; height: 0; }
+.cs-slider {
+  position: absolute; cursor: pointer;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--cs-border);
+  border-radius: 24px;
+  transition: 0.3s;
+}
+.cs-slider::before {
+  content: '';
+  position: absolute;
+  height: 18px; width: 18px;
+  left: 3px; bottom: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+.cs-toggle input:checked + .cs-slider { background: var(--cs-accent); }
+.cs-toggle input:checked + .cs-slider::before { transform: translateX(20px); }
+
+.cs-onboard-text {
+  font-size: 13px;
+  color: var(--cs-muted);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+/* Query cards */
+.cs-query-card {
+  background: var(--cs-bg);
+  border: 1px solid var(--cs-border);
+  border-radius: 6px;
+  padding: 14px;
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+
+.cs-query-title {
+  color: var(--cs-accent);
+  font-weight: 600;
+  margin-bottom: 6px;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.cs-query-spl {
+  background: #000;
+  padding: 10px;
+  border-radius: 4px;
+  font-family: var(--cs-font-mono);
+  font-size: 11px;
+  color: #7dd3fc;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+/* Interview */
+.cs-question-item {
+  margin-bottom: 16px;
+}
+
+.cs-question-text {
+  font-size: 13px;
+  color: var(--cs-text);
+  margin-bottom: 8px;
+}
+
+.cs-question-input {
+  background: var(--cs-bg);
+  border: 1px solid var(--cs-border);
+  color: var(--cs-text);
+  font-family: var(--cs-font-mono);
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  width: 100%;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .cs-shield-grid { grid-template-columns: repeat(2, 1fr); }
+  .cs-skills-grid { grid-template-columns: repeat(2, 1fr); }
+  .cs-agents-grid { grid-template-columns: repeat(2, 1fr); }
+}

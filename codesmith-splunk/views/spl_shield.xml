@@ -1,0 +1,134 @@
+<dashboard version="1.1">
+  <label>SPL Shield</label>
+  <description>Scan any SPL query for data exposure, resource issues, RBAC violations, and syntax errors</description>
+  <row>
+    <panel>
+      <html>
+        <style>
+/*<![CDATA[*/
+ 
+          #cs-wrap { background:#0a0e17; color:#e2e8f0; padding:20px; min-height:600px; font-family:monospace; }
+          .cs-btn { background:#00c4b4; color:#000; border:none; padding:10px 22px; cursor:pointer; border-radius:4px; font-size:13px; font-weight:bold; margin:5px 0; }
+          .cs-btn:hover { opacity:0.85; }
+          .cs-textarea { width:98%; padding:12px; border:1px solid #334; border-radius:4px; font-size:13px; font-family:monospace; background:#111827; color:#e2e8f0; resize:vertical; }
+          .cs-header { display:flex; align-items:center; gap:14px; margin-bottom:20px; padding-bottom:14px; border-bottom:1px solid #1e293b; }
+          .cs-logo { font-size:22px; font-weight:900; color:#00c4b4; }
+          .cs-section { background:#111827; border:1px solid #1e293b; border-radius:6px; padding:16px; margin:12px 0; }
+          .cs-title { font-weight:bold; color:#00c4b4; margin-bottom:12px; font-size:13px; text-transform:uppercase; letter-spacing:1px; }
+          .cs-status { color:#64748b; font-size:12px; margin-top:10px; }
+          .sc-card { background:#0a0e17; border:1px solid #1e293b; border-radius:6px; padding:16px; text-align:center; }
+          .sc-card-title { font-size:11px; color:#00c4b4; font-weight:bold; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px; }
+          .sc-status { font-size:14px; margin-bottom:6px; }
+          .sc-detail { font-size:11px; color:#64748b; }
+          .pass { border-color:#10b981 !important; }
+          .warn { border-color:#f59e0b !important; }
+          .fail { border-color:#ef4444 !important; }
+          .hidden { display:none !important; }
+        
+/*]]>*/
+</style>
+        <div id="cs-wrap">
+          <div class="cs-header">
+            <div class="cs-logo">&#128737; SPL Shield</div>
+            <span style="color:#64748b;font-size:12px">Scan before you run. 4 agents in parallel.</span>
+          </div>
+ 
+          <textarea id="shield-input" class="cs-textarea" rows="7" placeholder="Paste any SPL query here to scan it...&#10;&#10;Example:&#10;index=main sourcetype=access_combined status=500 | stats count by host | sort -count"></textarea>
+          <br/>
+          <button class="cs-btn" id="btn-scan">Scan Query &#8594;</button>
+ 
+          <div id="shield-results" class="cs-section hidden">
+            <div class="cs-title">Shield Results</div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+              <div class="sc-card" id="sc-data">
+                <div class="sc-card-title">Data Exposure</div>
+                <div class="sc-status" id="sc-data-s">Scanning...</div>
+                <div class="sc-detail" id="sc-data-d"></div>
+              </div>
+              <div class="sc-card" id="sc-resource">
+                <div class="sc-card-title">Resource</div>
+                <div class="sc-status" id="sc-resource-s">Scanning...</div>
+                <div class="sc-detail" id="sc-resource-d"></div>
+              </div>
+              <div class="sc-card" id="sc-rbac">
+                <div class="sc-card-title">RBAC</div>
+                <div class="sc-status" id="sc-rbac-s">Scanning...</div>
+                <div class="sc-detail" id="sc-rbac-d"></div>
+              </div>
+              <div class="sc-card" id="sc-syntax">
+                <div class="sc-card-title">Syntax</div>
+                <div class="sc-status" id="sc-syntax-s">Scanning...</div>
+                <div class="sc-detail" id="sc-syntax-d"></div>
+              </div>
+            </div>
+          </div>
+ 
+          <div class="cs-status" id="cs-status">Paste a query above and click Scan.</div>
+        </div>
+ 
+        <script>
+//<![CDATA[
+ 
+          (function() {
+            function setStatus(m) {
+              var el = document.getElementById('cs-status');
+              if (el) el.textContent = m;
+            }
+ 
+            function scanLocal(spl) {
+              var slow = spl.toLowerCase();
+              var results = { data: { pass:true, warn:false, detail:'No sensitive patterns detected' }, resource: { pass:true, warn:false, detail:'Resource usage acceptable' }, rbac: { pass:true, warn:false, detail:'Indexes within permissions' }, syntax: { pass:true, warn:false, detail:'Syntax valid' } };
+              if (/password|api.?key|secret|token|ssn|credit.card|email\s*=/.test(slow)) { results.data = { pass:false, warn:true, detail:'Sensitive field detected in query' }; }
+              if (/index=\*|sourcetype=\*/.test(slow)) { results.resource = { pass:true, warn:true, detail:'Wildcard search — may be expensive' }; }
+              if (/_internal|_audit|_introspection/.test(slow)) { results.rbac = { pass:false, warn:false, detail:'Restricted index access' }; }
+              if (spl.split('[').length !== spl.split(']').length) { results.syntax = { pass:false, warn:false, detail:'Unbalanced brackets' }; }
+              else if (spl.split('"').length % 2 === 0) { results.syntax = { pass:false, warn:false, detail:'Unclosed quote detected' }; }
+              else { results.syntax = { pass:true, warn:false, detail:'Structure looks valid' }; }
+              return results;
+            }
+ 
+            document.getElementById('btn-scan').addEventListener('click', function() {
+              var spl = document.getElementById('shield-input').value.trim();
+              if (!spl) { setStatus('Paste a query first.'); return; }
+              var resultsDiv = document.getElementById('shield-results');
+              resultsDiv.classList.remove('hidden');
+              ['data','resource','rbac','syntax'].forEach(function(t) {
+                document.getElementById('sc-' + t).className = 'sc-card';
+                document.getElementById('sc-' + t + '-s').textContent = 'Scanning...';
+                document.getElementById('sc-' + t + '-d').textContent = '';
+              });
+              setStatus('Running 4 shield agents in parallel...');
+              fetch('/en-US/splunkd/__raw/services/codesmith/shield_single', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: spl })
+              })
+              .then(function(r) { return r.json(); })
+              .then(function(data) { applyResults(data); })
+              .catch(function() {
+                applyResults(scanLocal(spl));
+                setStatus('Scan complete (local analysis) — ' + new Date().toLocaleTimeString());
+              });
+            });
+ 
+            function applyResults(data) {
+              ['data','resource','rbac','syntax'].forEach(function(t) {
+                var r = data[t] || {};
+                var card = document.getElementById('sc-' + t);
+                var statusEl = document.getElementById('sc-' + t + '-s');
+                var detailEl = document.getElementById('sc-' + t + '-d');
+                if (r.pass && !r.warn) { card.classList.add('pass'); statusEl.innerHTML = '&#10003; Pass'; }
+                else if (r.warn) { card.classList.add('warn'); statusEl.innerHTML = '&#9888; Warning'; }
+                else { card.classList.add('fail'); statusEl.innerHTML = '&#10007; Failed'; }
+                detailEl.textContent = r.detail || '';
+              });
+              setStatus('Scan complete — ' + new Date().toLocaleTimeString());
+            }
+          })();
+        
+//]]>
+</script>
+      </html>
+    </panel>
+  </row>
+</dashboard>

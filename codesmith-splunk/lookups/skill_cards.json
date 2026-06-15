@@ -1,0 +1,60 @@
+{
+  "indexes": [
+    "apache",
+    "main"
+  ],
+  "sourcetypes": [
+    "config_changes",
+    "access_combined",
+    "deployment",
+    "checkout_api",
+    "payment_gateway",
+    "circuit_breaker",
+    "db_pool",
+    "db_metrics",
+    "system_metrics",
+    "checkout_transactions"
+  ],
+  "fields": [
+    "parameter",
+    "cpu",
+    "connections_active",
+    "cpu_percent",
+    "rollback",
+    "referer",
+    "service",
+    "uri_path",
+    "new_value",
+    "outcome",
+    "response_time",
+    "old_value",
+    "failure_reason",
+    "method",
+    "latency",
+    "utilization",
+    "status",
+    "host",
+    "user_agent",
+    "event_type",
+    "cpu_usage",
+    "date_hour",
+    "db_connections",
+    "circuit_breaker",
+    "connections_idle",
+    "uri",
+    "deployment_id",
+    "source",
+    "clientip",
+    "error_code",
+    "action"
+  ],
+  "patterns": [
+    "latency spike after deployment",
+    "error spike correlates with deployment within 5 min"
+  ],
+  "baselines": {
+    "error_rate_normal": "0.02",
+    "latency_p99_normal": "800ms"
+  },
+  "last_updated": "2026-06-15T15:43:46.720639"
+}

@@ -1,0 +1,70 @@
+<dashboard version="1.1" script="investigate_app.js">
+  <label>Investigate</label>
+  <description>Multi-query incident investigation powered by 14 agents inside NEAR AI TEE</description>
+  <row>
+    <panel>
+      <html>
+        <style>
+          #cs-wrap{background:#0a0e17;color:#e2e8f0;padding:20px;min-height:600px;font-family:monospace}
+          .cs-btn{background:#00c4b4;color:#000;border:none;padding:10px 22px;cursor:pointer;border-radius:4px;font-size:13px;font-weight:bold;margin:5px 0}
+          .cs-btn:hover{opacity:.85}
+          .cs-textarea{width:98%;padding:12px;border:1px solid #334;border-radius:4px;font-size:13px;font-family:monospace;background:#111827;color:#e2e8f0;resize:vertical}
+          .cs-section{background:#111827;border:1px solid #1e293b;border-radius:6px;padding:16px;margin:12px 0}
+          .cs-title{font-weight:bold;color:#00c4b4;margin-bottom:12px;font-size:13px;text-transform:uppercase;letter-spacing:1px}
+          .cs-input{background:#0a0e17;border:1px solid #1e293b;color:#e2e8f0;font-family:monospace;font-size:13px;padding:8px 12px;border-radius:4px;width:100%;box-sizing:border-box;margin:4px 0}
+          .cs-agent{display:inline-block;background:#1e293b;border:1px solid #334;border-radius:4px;padding:6px 10px;margin:3px;font-size:12px;color:#64748b}
+          .cs-status{color:#64748b;font-size:12px;margin-top:10px;min-height:18px}
+        </style>
+        <div id="cs-wrap">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid #1e293b">
+            <div style="font-size:22px;font-weight:900;color:#00c4b4">CodeSmith</div>
+            <span style="color:#64748b;font-size:12px">14 agents. One question. Full investigation.</span>
+          </div>
+          <textarea id="cs-question" class="cs-textarea" rows="3" placeholder="What broke? e.g. checkout endpoint latency spiked after 2pm deployment"></textarea>
+          <br/>
+          <button class="cs-btn" id="btn-investigate">Investigate</button>
+          <div id="cs-pipeline" class="cs-section" style="display:none">
+            <div class="cs-title">Agent Pipeline</div>
+            <span class="cs-agent" id="ag-domain">Domain Detector</span>
+            <span class="cs-agent" id="ag-interview">Interview</span>
+            <span class="cs-agent" id="ag-decomposer">Decomposer</span>
+            <span class="cs-agent" id="ag-spl">SPL Generator</span>
+            <span class="cs-agent" id="ag-shield">SPL Shield</span>
+            <span class="cs-agent" id="ag-mcp">MCP Executor</span>
+            <span class="cs-agent" id="ag-correlation">Correlation</span>
+            <span class="cs-agent" id="ag-timeline">Timeline</span>
+            <span class="cs-agent" id="ag-fix">Fix Suggestion</span>
+          </div>
+          <div id="cs-interview" class="cs-section" style="display:none">
+            <div class="cs-title">Interview Agent</div>
+            <p style="color:#e2e8f0"><b style="color:#00c4b4">1.</b> What time window should we focus on?</p>
+            <input class="cs-input" id="ans0" placeholder="Your answer..."/>
+            <p style="color:#e2e8f0"><b style="color:#00c4b4">2.</b> Which services or indexes are involved?</p>
+            <input class="cs-input" id="ans1" placeholder="Your answer..."/>
+            <p style="color:#e2e8f0"><b style="color:#00c4b4">3.</b> Has this happened before in the last 30 days?</p>
+            <input class="cs-input" id="ans2" placeholder="Your answer..."/>
+            <br/><br/>
+            <button class="cs-btn" id="btn-submit-answers">Submit Answers</button>
+          </div>
+          <div id="cs-queries" class="cs-section" style="display:none">
+            <div class="cs-title">Decomposed Queries - Review and Approve</div>
+            <div id="cs-queries-list"></div>
+            <button class="cs-btn" id="btn-approve">Approve All and Execute</button>
+          </div>
+          <div id="cs-results" class="cs-section" style="display:none">
+            <div class="cs-title">Root Cause</div>
+            <div id="cs-root-cause" style="font-size:13px;line-height:1.7;margin-bottom:12px"></div>
+            <div class="cs-title">Timeline</div>
+            <div id="cs-timeline" style="margin-bottom:12px"></div>
+            <div class="cs-title">Fix Suggestions</div>
+            <div id="cs-fixes" style="margin-bottom:12px"></div>
+            <button class="cs-btn" id="btn-pdf">Download PDF</button>
+            <button class="cs-btn" id="btn-slack">Send to Slack</button>
+            <button class="cs-btn" id="btn-jira">Create Jira Ticket</button>
+          </div>
+          <div class="cs-status" id="cs-status">Ready. Type your question above.</div>
+        </div>
+      </html>
+    </panel>
+  </row>
+</dashboard>

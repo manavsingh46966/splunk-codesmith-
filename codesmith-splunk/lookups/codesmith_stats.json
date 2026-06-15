@@ -1,0 +1,10 @@
+{
+  "investigations": 20,
+  "queries_run": 42,
+  "indexes": [
+    "main",
+    "apache"
+  ],
+  "sourcetypes": [],
+  "patterns": []
+}

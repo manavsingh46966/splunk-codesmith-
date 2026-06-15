@@ -1,0 +1,93 @@
+<dashboard version="1.1">
+  <label>Skill Dashboard</label>
+  <description>Everything CodeSmith learned about your Splunk environment inside TEE</description>
+  <row>
+    <panel>
+      <html>
+        <style>
+/*<![CDATA[*/
+ 
+          #cs-wrap { background:#0a0e17; color:#e2e8f0; padding:20px; min-height:600px; font-family:monospace; }
+          .cs-header { display:flex; align-items:center; gap:14px; margin-bottom:20px; padding-bottom:14px; border-bottom:1px solid #1e293b; }
+          .cs-logo { font-size:22px; font-weight:900; color:#00c4b4; }
+          .cs-btn-sec { background:transparent; color:#00c4b4; border:1px solid #00c4b4; padding:8px 16px; cursor:pointer; border-radius:4px; font-size:12px; }
+          .cs-btn-sec:hover { background:rgba(0,196,180,0.1); }
+          .cs-section { background:#111827; border:1px solid #1e293b; border-radius:6px; padding:16px; margin:12px 0; }
+          .cs-title { font-weight:bold; color:#00c4b4; margin-bottom:12px; font-size:13px; text-transform:uppercase; letter-spacing:1px; }
+          .stat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px; }
+          .stat-card { background:#111827; border:1px solid #1e293b; border-radius:6px; padding:20px; text-align:center; }
+          .stat-label { font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px; }
+          .stat-value { font-size:30px; font-weight:900; color:#00c4b4; }
+          .skill-card { background:#0a0e17; border:1px solid #1e293b; border-radius:6px; padding:14px; margin:8px 0; }
+          .skill-cat { font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px; }
+          .skill-text { font-size:13px; color:#e2e8f0; }
+        
+/*]]>*/
+</style>
+        <div id="cs-wrap">
+          <div class="cs-header">
+            <div class="cs-logo">&#129504; Skill Dashboard</div>
+            <span style="color:#64748b;font-size:12px;flex:1">Your environment. Learned inside TEE. Never exposed.</span>
+          </div>
+ 
+          <div class="stat-grid">
+            <div class="stat-card"><div class="stat-label">Indexes Learned</div><div class="stat-value" id="sk-indexes">0</div></div>
+            <div class="stat-card"><div class="stat-label">Sourcetypes</div><div class="stat-value" id="sk-sourcetypes">0</div></div>
+            <div class="stat-card"><div class="stat-label">Field Conventions</div><div class="stat-value" id="sk-fields">0</div></div>
+            <div class="stat-card"><div class="stat-label">Queries Run</div><div class="stat-value" id="sk-queries">0</div></div>
+            <div class="stat-card"><div class="stat-label">Investigations</div><div class="stat-value" id="sk-investigations">0</div></div>
+            <div class="stat-card"><div class="stat-label">Patterns Found</div><div class="stat-value" id="sk-patterns">0</div></div>
+          </div>
+ 
+          <div class="cs-section">
+            <div class="cs-title">Learned Skill Cards</div>
+            <div id="skill-cards">
+              <div class="skill-card"><div class="skill-cat">Status</div><div class="skill-text">No investigations run yet. Run your first investigation to start building skill cards.</div></div>
+            </div>
+          </div>
+ 
+          <div class="cs-section">
+            <div class="cs-title">New Developer Onboarding</div>
+            <p style="font-size:13px;color:#64748b;line-height:1.7;margin-bottom:14px">After a few investigations, CodeSmith knows your indexes, field names, sourcetypes, and common patterns. Export this as an onboarding guide for new team members.</p>
+            <button class="cs-btn-sec" id="btn-onboard">Export Onboarding Guide</button>
+          </div>
+ 
+          <div style="color:#64748b;font-size:12px;margin-top:10px" id="cs-status"></div>
+        </div>
+ 
+        <script>
+//<![CDATA[
+ 
+          (function() {
+            fetch('/en-US/splunkd/__raw/services/codesmith/skills')
+              .then(function(r) { return r.json(); })
+              .then(function(data) {
+                document.getElementById('sk-indexes').textContent = data.indexes_count || '0';
+                document.getElementById('sk-sourcetypes').textContent = data.sourcetypes_count || '0';
+                document.getElementById('sk-fields').textContent = data.fields_count || '0';
+                document.getElementById('sk-queries').textContent = data.queries_run || '0';
+                document.getElementById('sk-investigations').textContent = data.investigations || '0';
+                document.getElementById('sk-patterns').textContent = data.patterns || '0';
+                if (data.skill_cards && data.skill_cards.length) {
+                  var html = '';
+                  data.skill_cards.forEach(function(c) {
+                    html += '<div class="skill-card"><div class="skill-cat">' + c.category + '</div><div class="skill-text">' + c.summary + '</div></div>';
+                  });
+                  document.getElementById('skill-cards').innerHTML = html;
+                }
+              })
+              .catch(function() {
+                document.getElementById('cs-status').textContent = 'Backend not connected yet — run an investigation to populate skills.';
+              });
+ 
+            document.getElementById('btn-onboard').addEventListener('click', function() {
+              document.getElementById('cs-status').textContent = 'Generating onboarding guide... (available after first investigation)';
+            });
+          })();
+        
+//]]>
+</script>
+      </html>
+    </panel>
+  </row>
+</dashboard>

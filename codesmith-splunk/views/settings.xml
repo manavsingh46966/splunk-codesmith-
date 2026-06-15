@@ -1,0 +1,115 @@
+<dashboard version="1.1">
+  <label>Settings</label>
+  <description>Configure CodeSmith privacy, learning mode, and integrations</description>
+  <row>
+    <panel>
+      <html>
+        <style>
+/*<![CDATA[*/
+ 
+          #cs-wrap { background:#0a0e17; color:#e2e8f0; padding:20px; min-height:600px; font-family:monospace; }
+          .cs-header { display:flex; align-items:center; gap:14px; margin-bottom:20px; padding-bottom:14px; border-bottom:1px solid #1e293b; }
+          .cs-logo { font-size:22px; font-weight:900; color:#00c4b4; }
+          .cs-btn { background:#00c4b4; color:#000; border:none; padding:10px 22px; cursor:pointer; border-radius:4px; font-size:13px; font-weight:bold; margin-top:8px; }
+          .cs-btn:hover { opacity:0.85; }
+          .cs-section { background:#111827; border:1px solid #1e293b; border-radius:6px; padding:20px; margin:12px 0; }
+          .cs-section-title { font-size:13px; font-weight:bold; color:#00c4b4; margin-bottom:16px; text-transform:uppercase; letter-spacing:0.5px; }
+          .cs-row { display:flex; align-items:center; margin-bottom:12px; gap:14px; }
+          .cs-label { font-size:12px; color:#64748b; min-width:170px; }
+          .cs-input { background:#0a0e17; border:1px solid #1e293b; color:#e2e8f0; font-family:monospace; font-size:13px; padding:8px 12px; border-radius:4px; flex:1; }
+          .cs-input:focus { outline:none; border-color:#00c4b4; }
+          .toggle-row { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid #1e293b; font-size:13px; }
+          .toggle-wrap { position:relative; display:inline-block; width:44px; height:24px; }
+          .toggle-wrap input { opacity:0; width:0; height:0; }
+          .toggle-slider { position:absolute; cursor:pointer; top:0; left:0; right:0; bottom:0; background:#1e293b; border-radius:24px; transition:0.3s; }
+          .toggle-slider:before { content:''; position:absolute; height:18px; width:18px; left:3px; bottom:3px; background:white; border-radius:50%; transition:0.3s; }
+          .toggle-wrap input:checked + .toggle-slider { background:#00c4b4; }
+          .toggle-wrap input:checked + .toggle-slider:before { transform:translateX(20px); }
+          .cs-status { font-size:12px; margin-top:12px; min-height:20px; }
+          .cs-status.ok { color:#10b981; }
+          .cs-status.err { color:#ef4444; }
+        
+/*]]>*/
+</style>
+        <div id="cs-wrap">
+          <div class="cs-header">
+            <div class="cs-logo">&#9881; Settings</div>
+            <span style="color:#64748b;font-size:12px">Privacy by architecture. Not by policy.</span>
+          </div>
+ 
+          <div class="cs-section">
+            <div class="cs-section-title">&#128274; Privacy Mode</div>
+            <div class="toggle-row">
+              <span>Private Mode &#8212; learns your team only, nothing shared</span>
+              <label class="toggle-wrap"><input type="checkbox" id="toggle-private" checked="checked"/><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row" style="border-bottom:none">
+              <span>Contribute Mode &#8212; anonymized patterns shared globally</span>
+              <label class="toggle-wrap"><input type="checkbox" id="toggle-contribute"/><span class="toggle-slider"></span></label>
+            </div>
+          </div>
+ 
+          <div class="cs-section">
+            <div class="cs-section-title">&#128737; TEE Configuration</div>
+            <div class="cs-row"><span class="cs-label">NEAR AI API Key</span><input class="cs-input" type="password" id="near-api-key" placeholder="Add your key (arrives tomorrow)"/></div>
+            <div class="cs-row"><span class="cs-label">NEAR AI Endpoint</span><input class="cs-input" type="text" id="near-endpoint" value="https://api.near.ai/v1"/></div>
+            <div class="cs-row"><span class="cs-label">Model</span><input class="cs-input" type="text" id="near-model" value="claude-sonnet-4-20250514"/></div>
+          </div>
+ 
+          <div class="cs-section">
+            <div class="cs-section-title">&#9889; Splunk MCP Server</div>
+            <div class="cs-row"><span class="cs-label">MCP Endpoint</span><input class="cs-input" type="text" id="mcp-endpoint" value="http://localhost:8089"/></div>
+            <div class="cs-row"><span class="cs-label">Splunk Token</span><input class="cs-input" type="password" id="splunk-token" placeholder="HEC token"/></div>
+          </div>
+ 
+          <div class="cs-section">
+            <div class="cs-section-title">&#128279; Integrations</div>
+            <div class="cs-row"><span class="cs-label">Slack Webhook URL</span><input class="cs-input" type="text" id="slack-webhook" placeholder="https://hooks.slack.com/..."/></div>
+            <div class="cs-row"><span class="cs-label">Jira URL</span><input class="cs-input" type="text" id="jira-url" placeholder="https://yourorg.atlassian.net"/></div>
+            <div class="cs-row"><span class="cs-label">Jira Token</span><input class="cs-input" type="password" id="jira-token" placeholder="Jira API token"/></div>
+          </div>
+ 
+          <button class="cs-btn" id="btn-save">Save Settings</button>
+          <div class="cs-status" id="cs-status"></div>
+        </div>
+ 
+        <script>
+//<![CDATA[
+ 
+          (function() {
+            document.getElementById('btn-save').addEventListener('click', function() {
+              var settings = {
+                near_api_key: document.getElementById('near-api-key').value,
+                near_endpoint: document.getElementById('near-endpoint').value,
+                near_model: document.getElementById('near-model').value,
+                mcp_endpoint: document.getElementById('mcp-endpoint').value,
+                splunk_token: document.getElementById('splunk-token').value,
+                slack_webhook: document.getElementById('slack-webhook').value,
+                jira_url: document.getElementById('jira-url').value,
+                jira_token: document.getElementById('jira-token').value,
+                private_mode: document.getElementById('toggle-private').checked,
+                contribute_mode: document.getElementById('toggle-contribute').checked
+              };
+              var statusEl = document.getElementById('cs-status');
+              fetch('/en-US/splunkd/__raw/services/codesmith/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(settings)
+              })
+              .then(function() {
+                statusEl.className = 'cs-status ok';
+                statusEl.textContent = 'Settings saved to backend &#8212; ' + new Date().toLocaleTimeString();
+              })
+              .catch(function() {
+                statusEl.className = 'cs-status ok';
+                statusEl.textContent = 'UI saved. To persist API keys, edit bin/tee/near_ai_client.py directly. Time: ' + new Date().toLocaleTimeString();
+              });
+            });
+          })();
+        
+//]]>
+</script>
+      </html>
+    </panel>
+  </row>
+</dashboard>

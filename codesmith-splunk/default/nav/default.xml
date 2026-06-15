@@ -1,0 +1,6 @@
+<nav search_view="search" color="#00C4B4">
+  <view name="investigate" default="true" label="Investigate"/>
+  <view name="spl_shield" label="SPL Shield"/>
+  <view name="skill_dashboard" label="Skill Dashboard"/>
+  <view name="settings" label="Settings"/>
+</nav>
